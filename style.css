@@ -1184,4 +1184,10 @@ section {
         animation-duration: .01ms !important;
         transition-duration: .01ms !important;
     }
+    /* ===== SERTIFIKAT SELALU TAMPIL ===== */
+
+.certificate-card {
+    opacity: 1;
+    transform: none;
+}
 }
