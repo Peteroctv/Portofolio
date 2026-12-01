@@ -1,120 +1,85 @@
 /* =========================================================
-MENU MOBILE
+   MENU MOBILE
 ========================================================= */
 
 const menuIcon = document.querySelector("#menu-icon");
 const navbar = document.querySelector(".navbar");
 
 if (menuIcon && navbar) {
-
-menuIcon.onclick = () => {
-
-    menuIcon.classList.toggle("bx-x");
-    navbar.classList.toggle("active");
-
-};
-
+    menuIcon.addEventListener("click", () => {
+        menuIcon.classList.toggle("bx-x");
+        navbar.classList.toggle("active");
+    });
 }
 
 /* =========================================================
-TUTUP MENU SAAT LINK DIKLIK
+   TUTUP MENU SAAT LINK DIKLIK
 ========================================================= */
 
 document.querySelectorAll(".navbar a").forEach(link => {
-
-link.onclick = () => {
-
-    if (menuIcon) {
-        menuIcon.classList.remove("bx-x");
-    }
-
-    if (navbar) {
-        navbar.classList.remove("active");
-    }
-
-};
-
+    link.addEventListener("click", () => {
+        menuIcon?.classList.remove("bx-x");
+        navbar?.classList.remove("active");
+    });
 });
 
 /* =========================================================
-HEADER STICKY
+   HEADER STICKY
 ========================================================= */
 
 const header = document.querySelector(".header");
 
 window.addEventListener("scroll", () => {
-
-if (header) {
-
-    header.classList.toggle(
-        "sticky",
-        window.scrollY > 100
-    );
-
-}
-
-});
+    header?.classList.toggle("sticky", window.scrollY > 100);
+}, { passive: true });
 
 /* =========================================================
-ACTIVE NAVBAR
+   ACTIVE NAVBAR
 ========================================================= */
 
-const sections = document.querySelectorAll("section");
+const sections = document.querySelectorAll("section[id]");
 const navLinks = document.querySelectorAll(".navbar a");
 
-window.addEventListener("scroll", () => {
+function updateActiveNavbar() {
+    let current = "";
 
-let current = "";
+    sections.forEach(section => {
+        const sectionTop = section.offsetTop - 180;
+        const sectionBottom = sectionTop + section.offsetHeight;
 
-sections.forEach(section => {
+        if (
+            window.scrollY >= sectionTop &&
+            window.scrollY < sectionBottom
+        ) {
+            current = section.id;
+        }
+    });
 
-    const sectionTop =
-        section.offsetTop - 160;
+    navLinks.forEach(link => {
+        link.classList.toggle(
+            "active",
+            link.getAttribute("href") === "#" + current
+        );
+    });
+}
 
-    const sectionHeight =
-        section.offsetHeight;
-
-    if (
-        window.scrollY >= sectionTop &&
-        window.scrollY < sectionTop + sectionHeight
-    ) {
-
-        current =
-            section.getAttribute("id");
-
-    }
-
+window.addEventListener("scroll", updateActiveNavbar, {
+    passive: true
 });
 
-
-navLinks.forEach(link => {
-
-    link.classList.remove("active");
-
-    if (
-        link.getAttribute("href") ===
-        "#" + current
-    ) {
-
-        link.classList.add("active");
-
-    }
-
-});
-
-});
+updateActiveNavbar();
 
 /* =========================================================
-TYPING EFFECT
+   TYPING EFFECT
 ========================================================= */
 
 const typing = document.querySelector(".typing");
 
 const words = [
-"Web Developer",
-"Web Designer",
-"Programmer",
-"RPL Student"
+    "Web Developer",
+    "Web Designer",
+    "Programmer",
+    "RPL Student"
 ];
 
 let wordIndex = 0;
@@ -122,156 +87,111 @@ let charIndex = 0;
 let deleting = false;
 
 function typeEffect() {
+    if (!typing) return;
 
-if (!typing) return;
+    const currentWord = words[wordIndex];
 
-const currentWord =
-    words[wordIndex];
-
-
-if (!deleting) {
-
-    typing.textContent =
-        currentWord.substring(
-            0,
-            charIndex + 1
-        );
-
-    charIndex++;
-
-} else {
-
-    typing.textContent =
-        currentWord.substring(
-            0,
-            charIndex - 1
-        );
-
-    charIndex--;
-
-}
-
-
-let speed =
-    deleting ? 70 : 120;
-
-
-if (
-    !deleting &&
-    charIndex === currentWord.length
-) {
-
-    speed = 1500;
-    deleting = true;
-
-}
-
-
-if (
-    deleting &&
-    charIndex === 0
-) {
-
-    deleting = false;
-
-    wordIndex++;
-
-    if (
-        wordIndex >= words.length
-    ) {
-
-        wordIndex = 0;
-
+    if (!deleting) {
+        charIndex++;
+        typing.textContent = currentWord.substring(0, charIndex);
+    } else {
+        charIndex--;
+        typing.textContent = currentWord.substring(0, charIndex);
     }
 
-    speed = 500;
+    let speed = deleting ? 70 : 120;
 
-}
+    if (!deleting && charIndex === currentWord.length) {
+        deleting = true;
+        speed = 1500;
+    }
 
+    if (deleting && charIndex === 0) {
+        deleting = false;
+        wordIndex = (wordIndex + 1) % words.length;
+        speed = 500;
+    }
 
-setTimeout(
-    typeEffect,
-    speed
-);
-
+    setTimeout(typeEffect, speed);
 }
 
 typeEffect();
 
 /* =========================================================
-CONTACT FORM
+   CONTACT FORM - EMAIL
 ========================================================= */
 
-const form =
-document.querySelector("#contact-form");
+const form = document.querySelector("#contact-form");
+const formStatus = document.querySelector("#form-status");
 
 if (form) {
-
-form.addEventListener(
-    "submit",
-    function(event) {
-
+    form.addEventListener("submit", function(event) {
         event.preventDefault();
 
-        const name =
-            document.querySelector("#name").value;
+        const name = document.querySelector("#name").value.trim();
+        const email = document.querySelector("#email").value.trim();
+        const subject = document.querySelector("#subject").value.trim();
+        const message = document.querySelector("#message").value.trim();
 
-        alert(
-            "Terima kasih, " +
-            name +
-            "! Pesan kamu sudah diterima."
-        );
+        if (!name || !email || !subject || !message) {
+            if (formStatus) {
+                formStatus.textContent = "Mohon lengkapi semua kolom.";
+            }
+            return;
+        }
 
-        form.reset();
+        const emailTujuan = "peteroctav7@gmail.com";
 
-    }
-);
+        const isiPesan =
+            "Nama: " + name + "\n" +
+            "Email pengirim: " + email + "\n\n" +
+            "Pesan:\n" + message;
 
+        const mailtoLink =
+            "mailto:" + emailTujuan +
+            "?subject=" + encodeURIComponent(subject) +
+            "&body=" + encodeURIComponent(isiPesan);
+
+        if (formStatus) {
+            formStatus.textContent =
+                "Membuka aplikasi email. Silakan tekan Kirim di aplikasi email kamu.";
+        }
+
+        window.location.href = mailtoLink;
+    });
 }
 
 /* =========================================================
-SCROLL REVEAL
+   SCROLL REVEAL
 ========================================================= */
 
-const revealElements =
-document.querySelectorAll(
-".heading, " +
-".about-container, " +
-".school-container, " +
-".skill-box, " +
-".project, " +
-".contact form"
+const revealElements = document.querySelectorAll(
+    ".heading, " +
+    ".about-container, " +
+    ".school-container, " +
+    ".skill-box, " +
+    ".project, " +
+    ".certificate-card, " +
+    ".contact form"
 );
 
-function revealOnScroll() {
+if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("show");
+                observer.unobserve(entry.target);
+            }
+        });
+    }, {
+        threshold: 0.12
+    });
 
-revealElements.forEach(element => {
-
-    const elementTop =
-        element.getBoundingClientRect().top;
-
-    const windowHeight =
-        window.innerHeight;
-
-
-    if (
-        elementTop <
-        windowHeight - 100
-    ) {
-
+    revealElements.forEach(element => {
+        observer.observe(element);
+    });
+} else {
+    revealElements.forEach(element => {
         element.classList.add("show");
-
-    }
-
-});
-
+    });
 }
-
-window.addEventListener(
-"scroll",
-revealOnScroll
-);
-
-/* Jalankan saat halaman pertama kali dibuka */
-
-revealOnScroll();
