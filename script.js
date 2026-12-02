@@ -1,4 +1,7 @@
-/* ========================================================= MENU MOBILE ========================================================= */
+
+/* =========================================================
+   MENU MOBILE
+========================================================= */
 
 const menuIcon = document.querySelector("#menu-icon");
 const navbar = document.querySelector(".navbar");
@@ -10,7 +13,9 @@ if (menuIcon && navbar) {
   });
 }
 
-/* ========================================================= TUTUP MENU SAAT LINK DIKLIK ========================================================= */
+/* =========================================================
+   TUTUP MENU SAAT LINK DIKLIK
+========================================================= */
 
 document.querySelectorAll(".navbar a").forEach((link) => {
   link.addEventListener("click", () => {
@@ -19,7 +24,9 @@ document.querySelectorAll(".navbar a").forEach((link) => {
   });
 });
 
-/* ========================================================= HEADER STICKY ========================================================= */
+/* =========================================================
+   HEADER STICKY
+========================================================= */
 
 const header = document.querySelector(".header");
 
@@ -31,7 +38,9 @@ window.addEventListener(
   { passive: true }
 );
 
-/* ========================================================= ACTIVE NAVBAR ========================================================= */
+/* =========================================================
+   ACTIVE NAVBAR
+========================================================= */
 
 const sections = document.querySelectorAll("section[id]");
 const navLinks = document.querySelectorAll(".navbar a");
@@ -43,7 +52,10 @@ function updateActiveNavbar() {
     const sectionTop = section.offsetTop - 180;
     const sectionBottom = sectionTop + section.offsetHeight;
 
-    if (window.scrollY >= sectionTop && window.scrollY < sectionBottom) {
+    if (
+      window.scrollY >= sectionTop &&
+      window.scrollY < sectionBottom
+    ) {
       current = section.id;
     }
   });
@@ -62,11 +74,18 @@ window.addEventListener("scroll", updateActiveNavbar, {
 
 updateActiveNavbar();
 
-/* ========================================================= TYPING EFFECT ========================================================= */
+/* =========================================================
+   TYPING EFFECT
+========================================================= */
 
 const typing = document.querySelector(".typing");
 
-const words = ["Web Developer", "Web Designer", "Programmer", "RPL Student"];
+const words = [
+  "Web Developer",
+  "Web Designer",
+  "Programmer",
+  "RPL Student"
+];
 
 let wordIndex = 0;
 let charIndex = 0;
@@ -103,13 +122,15 @@ function typeEffect() {
 
 typeEffect();
 
-/* ========================================================= CONTACT FORM - EMAIL ========================================================= */
+/* =========================================================
+   CONTACT FORM - EMAIL
+========================================================= */
 
 const form = document.querySelector("#contact-form");
 const formStatus = document.querySelector("#form-status");
 
 if (form) {
-  form.addEventListener("submit", function (event) {
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
 
     const name = document.querySelector("#name").value.trim();
@@ -127,22 +148,14 @@ if (form) {
     const emailTujuan = "peteroctav7@gmail.com";
 
     const isiPesan =
-      "Nama: " +
-      name +
-      "\n" +
-      "Email pengirim: " +
-      email +
-      "\n\n" +
-      "Pesan:\n" +
-      message;
+      "Nama: " + name + "\n" +
+      "Email pengirim: " + email + "\n\n" +
+      "Pesan:\n" + message;
 
     const mailtoLink =
-      "mailto:" +
-      emailTujuan +
-      "?subject=" +
-      encodeURIComponent(subject) +
-      "&body=" +
-      encodeURIComponent(isiPesan);
+      "mailto:" + emailTujuan +
+      "?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(isiPesan);
 
     if (formStatus) {
       formStatus.textContent =
@@ -153,16 +166,13 @@ if (form) {
   });
 }
 
-/* ========================================================= SCROLL REVEAL ========================================================= */
+/* =========================================================
+   SCROLL REVEAL
+========================================================= */
 
 const revealElements = document.querySelectorAll(
-  ".heading, " +
-    ".about-container, " +
-    ".school-container, " +
-    ".skill-box, " +
-    ".project, " +
-    ".certificate-card, " +
-    ".contact form"
+  ".heading, .about-container, .school-container, " +
+  ".skill-box, .project, .certificate-card, .contact form"
 );
 
 if ("IntersectionObserver" in window) {
@@ -176,15 +186,96 @@ if ("IntersectionObserver" in window) {
       });
     },
     {
-      threshold: 0.12,
+      threshold: 0.12
     }
   );
 
   revealElements.forEach((element) => {
     observer.observe(element);
   });
+
 } else {
   revealElements.forEach((element) => {
     element.classList.add("show");
   });
 }
+
+/* =========================================================
+   DARK MODE & LIGHT MODE
+========================================================= */
+
+const themeToggle = document.querySelector("#theme-toggle");
+const themeIcon = themeToggle?.querySelector("i");
+
+// Mengambil tema yang tersimpan
+let savedTheme = null;
+
+try {
+  savedTheme = localStorage.getItem("portfolio-theme");
+} catch (error) {
+  console.warn("Penyimpanan tema tidak tersedia.", error);
+}
+
+// Mengatur tema awal
+if (savedTheme === "light") {
+  document.body.classList.add("light-mode");
+}
+
+// Memperbarui ikon tema
+function updateThemeIcon() {
+  if (!themeToggle || !themeIcon) return;
+
+  const isLight = document.body.classList.contains("light-mode");
+
+  if (isLight) {
+    themeIcon.className = "bx bx-sun";
+
+    themeToggle.setAttribute(
+      "aria-label",
+      "Aktifkan mode gelap"
+    );
+
+    themeToggle.setAttribute(
+      "title",
+      "Ganti ke mode gelap"
+    );
+
+  } else {
+    themeIcon.className = "bx bx-moon";
+
+    themeToggle.setAttribute(
+      "aria-label",
+      "Aktifkan mode terang"
+    );
+
+    themeToggle.setAttribute(
+      "title",
+      "Ganti ke mode terang"
+    );
+  }
+}
+
+// Menjalankan tema awal
+updateThemeIcon();
+
+// Mengganti tema saat tombol diklik
+themeToggle?.addEventListener("click", () => {
+
+  document.body.classList.toggle("light-mode");
+
+  const isLight = document.body.classList.contains("light-mode");
+
+  // Menyimpan tema
+  try {
+    localStorage.setItem(
+      "portfolio-theme",
+      isLight ? "light" : "dark"
+    );
+  } catch (error) {
+    console.warn("Tema tidak dapat disimpan.", error);
+  }
+
+  // Memperbarui ikon
+  updateThemeIcon();
+
+});
